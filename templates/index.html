@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Customer Score Calculator</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}" />
+  </head>
+  <body>
+    <main class="page-shell">
+      <section class="hero-card">
+        <p class="eyebrow">Flask + Python</p>
+        <h1>Customer Score Calculator</h1>
+        <p class="hero-copy">
+          Select one level for each of the four parameters to calculate how many points a
+          customer has.
+        </p>
+
+        <div class="legend" aria-label="Score colors">
+          {% for option in level_options %}
+          <div class="legend-item">
+            <span class="badge {{ option.css_class }}">{{ option.label }}</span>
+            <span>{{ option.color }}</span>
+          </div>
+          {% endfor %}
+        </div>
+      </section>
+
+      <section class="content-grid">
+        <form method="post" class="panel form-panel">
+          <div class="panel-heading">
+            <h2>Score Inputs</h2>
+            <p>Each level has a fixed point value from 1 to 4.</p>
+          </div>
+
+          <div class="field-grid">
+            {% for parameter in parameters %}
+            <label class="field-card" for="{{ parameter.key }}">
+              <span class="field-label">{{ parameter.label }}</span>
+              <select id="{{ parameter.key }}" name="{{ parameter.key }}">
+                {% for option in level_options %}
+                <option
+                  value="{{ option.key }}"
+                  {% if selected_levels[parameter.key] == option.key %}selected{% endif %}
+                >
+                  {{ option.label }} ({{ option.points }} point{% if option.points != 1 %}s{% endif %})
+                </option>
+                {% endfor %}
+              </select>
+            </label>
+            {% endfor %}
+          </div>
+
+          <button type="submit" class="primary-button">Calculate score</button>
+        </form>
+
+        <section class="panel results-panel" aria-live="polite">
+          <div class="panel-heading">
+            <h2>Results</h2>
+            <p>The total score updates when you submit the form.</p>
+          </div>
+
+          {% if score_card %}
+          <article class="summary-card {{ score_card.overall.css_class }}">
+            <p class="summary-label">Total Points</p>
+            <h3>{{ score_card.total_points }} / {{ score_card.maximum_points }}</h3>
+            <p>
+              Overall level:
+              <strong>{{ score_card.overall.label }}</strong>
+            </p>
+            <p>Average per parameter: {{ score_card.average_points }}</p>
+          </article>
+
+          <div class="result-list">
+            {% for result in score_card.parameter_results %}
+            <article class="result-card">
+              <div class="result-header">
+                <h3>{{ result.parameter_label }}</h3>
+                <span class="badge {{ result.css_class }}">{{ result.level_label }}</span>
+              </div>
+              <p>{{ result.points }} point{% if result.points != 1 %}s{% endif %}</p>
+              <p>Color: {{ result.color }}</p>
+            </article>
+            {% endfor %}
+          </div>
+          {% else %}
+          <article class="empty-state">
+            <h3>No score yet</h3>
+            <p>Select levels for the four parameters and press <strong>Calculate score</strong>.</p>
+          </article>
+          {% endif %}
+        </section>
+      </section>
+    </main>
+  </body>
+</html>
