@@ -1,0 +1,176 @@
+:root {
+  color-scheme: light;
+  --bg: #f3f4ef;
+  --panel: #fcfcf9;
+  --border: #1f1f1f;
+  --grid: #d4d6ce;
+  --snake: #1f1f1f;
+  --snake-head: #426d37;
+  --food: #b3472f;
+  --text: #1d1d1b;
+  --muted: #5b5f55;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+
+button {
+  font: inherit;
+}
+
+.app {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+
+.game-shell {
+  width: min(100%, 34rem);
+  background: var(--panel);
+  border: 2px solid var(--border);
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+}
+
+.game-header,
+.status-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: center;
+}
+
+.game-header {
+  margin-bottom: 12px;
+}
+
+.game-header h1 {
+  margin: 0;
+  font-size: 1.9rem;
+}
+
+.game-subtitle,
+.status {
+  margin: 4px 0 0;
+  color: var(--muted);
+}
+
+.scoreboard {
+  text-align: right;
+}
+
+.score-label {
+  display: block;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.status-row {
+  margin-bottom: 16px;
+  align-items: flex-start;
+}
+
+.status {
+  min-height: 2.5rem;
+  margin: 0;
+}
+
+.actions,
+.controls-middle {
+  display: flex;
+  gap: 8px;
+}
+
+.actions button,
+.controls button {
+  border: 1px solid var(--border);
+  background: white;
+  color: var(--text);
+  border-radius: 999px;
+  padding: 0.6rem 0.95rem;
+  cursor: pointer;
+}
+
+.actions button:hover,
+.controls button:hover {
+  background: #f1f1eb;
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(16, minmax(0, 1fr));
+  gap: 2px;
+  background: var(--grid);
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  padding: 2px;
+  aspect-ratio: 1;
+}
+
+.cell {
+  background: #fffef9;
+  border-radius: 2px;
+}
+
+.cell--snake {
+  background: var(--snake);
+}
+
+.cell--head {
+  background: var(--snake-head);
+}
+
+.cell--food {
+  background: var(--food);
+}
+
+.controls {
+  margin-top: 16px;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+}
+
+.controls [data-direction="up"] {
+  min-width: 6rem;
+}
+
+@media (max-width: 640px) {
+  .app {
+    padding: 16px;
+  }
+
+  .game-shell {
+    padding: 16px;
+  }
+
+  .game-header,
+  .status-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .scoreboard {
+    text-align: left;
+  }
+
+  .actions {
+    justify-content: space-between;
+  }
+
+  .controls-middle {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
