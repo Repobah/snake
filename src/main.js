@@ -1,6 +1,7 @@
 import {
   advanceTick,
   createInitialState,
+  getDeliveryMultiplier,
   pauseGame,
   queueDirection,
   restartGame,
@@ -9,14 +10,12 @@ import {
 } from "./game.js";
 
 const TICK_MS = 140;
-const stateLabels = {
-  playing: "Use arrow keys or WASD to move.",
-  paused: "Paused. Press resume or tap the board controls to keep going.",
-  "game-over": "Game over. Press restart to play again."
-};
 
 const board = document.querySelector("#board");
 const score = document.querySelector("#score");
+const payload = document.querySelector("#payload");
+const quota = document.querySelector("#quota");
+const threat = document.querySelector("#threat");
 const status = document.querySelector("#status");
 const pauseButton = document.querySelector("#pause-button");
 const restartButton = document.querySelector("#restart-button");
@@ -40,10 +39,33 @@ function createBoard(container, rows, columns) {
   return nextCells;
 }
 
+function getStatusText(state) {
+  if (state.status === "paused") {
+    return "Paused. Pick a route, then resume when you are ready to move.";
+  }
+
+  if (state.status === "game-over") {
+    return "Courier trace collapsed. Restart to run the sector again.";
+  }
+
+  if (state.status === "sector-clear") {
+    return "Quota met. The sector is clear. Restart to run a fresh grid.";
+  }
+
+  if (state.payload === 0) {
+    return "Collect packets, then return to the relay to bank your haul.";
+  }
+
+  const bankValue = state.payload * getDeliveryMultiplier(state);
+  return `Payload ${state.payload}. Bank now for ${bankValue} points, or keep pushing through a tighter grid.`;
+}
+
 function render() {
   const snakeMap = new Set(gameState.snake.map(toKey));
+  const blockerMap = new Set(gameState.blockers.map(toKey));
   const headKey = toKey(gameState.snake[0]);
-  const foodKey = gameState.food ? toKey(gameState.food) : null;
+  const relayKey = toKey(gameState.relay);
+  const packetKey = gameState.packet ? toKey(gameState.packet) : null;
 
   cells.forEach((cell, index) => {
     const x = index % gameState.columns;
@@ -52,6 +74,18 @@ function render() {
 
     cell.className = "cell";
 
+    if (key === relayKey) {
+      cell.classList.add("cell--relay");
+    }
+
+    if (blockerMap.has(key)) {
+      cell.classList.add("cell--blocker");
+    }
+
+    if (packetKey && key === packetKey) {
+      cell.classList.add("cell--packet");
+    }
+
     if (snakeMap.has(key)) {
       cell.classList.add("cell--snake");
     }
@@ -59,16 +93,16 @@ function render() {
     if (key === headKey) {
       cell.classList.add("cell--head");
     }
-
-    if (foodKey && key === foodKey) {
-      cell.classList.add("cell--food");
-    }
   });
 
   score.textContent = String(gameState.score);
-  status.textContent = stateLabels[gameState.status];
+  payload.textContent = String(gameState.payload);
+  quota.textContent = `${gameState.deliveries} / ${gameState.quota}`;
+  threat.textContent = String(gameState.threatLevel);
+  status.textContent = getStatusText(gameState);
   pauseButton.textContent = gameState.status === "paused" ? "Resume" : "Pause";
-  pauseButton.disabled = gameState.status === "game-over";
+  pauseButton.disabled = gameState.status === "game-over" || gameState.status === "sector-clear";
+  restartButton.textContent = gameState.status === "sector-clear" ? "Run Again" : "Restart";
 }
 
 function setDirection(direction) {
@@ -92,7 +126,7 @@ function tick() {
 }
 
 function togglePause() {
-  if (gameState.status === "game-over") {
+  if (gameState.status === "game-over" || gameState.status === "sector-clear") {
     return;
   }
 

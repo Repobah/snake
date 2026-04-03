@@ -1,14 +1,22 @@
 :root {
-  color-scheme: light;
-  --bg: #f3f4ef;
-  --panel: #fcfcf9;
-  --border: #1f1f1f;
-  --grid: #d4d6ce;
-  --snake: #1f1f1f;
-  --snake-head: #426d37;
-  --food: #b3472f;
-  --text: #1d1d1b;
-  --muted: #5b5f55;
+  color-scheme: dark;
+  --bg: #060816;
+  --bg-accent: #101935;
+  --panel: rgba(8, 13, 28, 0.9);
+  --panel-strong: rgba(13, 21, 44, 0.95);
+  --border: rgba(130, 179, 255, 0.35);
+  --grid: rgba(132, 160, 220, 0.12);
+  --cell: rgba(7, 10, 20, 0.95);
+  --text: #edf4ff;
+  --muted: #93a7cc;
+  --snake: #5fe8c2;
+  --snake-head: #b8fff0;
+  --packet: #ffbf69;
+  --relay: #7aa2ff;
+  --blocker: #ff5d73;
+  --button-bg: rgba(14, 21, 44, 0.92);
+  --button-hover: rgba(23, 35, 72, 0.98);
+  --shadow: 0 18px 50px rgba(0, 0, 0, 0.4);
 }
 
 * {
@@ -18,8 +26,10 @@
 body {
   margin: 0;
   min-height: 100vh;
-  font-family: "Trebuchet MS", "Segoe UI", sans-serif;
-  background: var(--bg);
+  font-family: "Avenir Next", "Segoe UI", sans-serif;
+  background:
+    radial-gradient(circle at top, rgba(72, 105, 204, 0.28), transparent 34%),
+    linear-gradient(180deg, var(--bg-accent) 0%, var(--bg) 58%);
   color: var(--text);
 }
 
@@ -31,122 +41,244 @@ button {
   min-height: 100vh;
   display: grid;
   place-items: center;
-  padding: 24px;
+  padding: 28px;
 }
 
 .game-shell {
-  width: min(100%, 34rem);
+  width: min(100%, 44rem);
   background: var(--panel);
-  border: 2px solid var(--border);
-  border-radius: 16px;
-  padding: 20px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  padding: 22px;
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(16px);
 }
 
 .game-header,
 .status-row {
   display: flex;
   justify-content: space-between;
-  gap: 16px;
+  gap: 18px;
   align-items: center;
 }
 
 .game-header {
-  margin-bottom: 12px;
+  margin-bottom: 14px;
+}
+
+.eyebrow {
+  margin: 0 0 0.45rem;
+  color: #87aaf8;
+  font-size: 0.78rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
 }
 
 .game-header h1 {
   margin: 0;
-  font-size: 1.9rem;
+  font-size: clamp(2rem, 5vw, 2.9rem);
+  letter-spacing: 0.04em;
 }
 
 .game-subtitle,
 .status {
-  margin: 4px 0 0;
+  margin: 0.4rem 0 0;
   color: var(--muted);
+  line-height: 1.45;
 }
 
 .scoreboard {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  width: min(100%, 18rem);
+}
+
+.stat-card {
+  padding: 0.9rem 0.95rem;
+  background: var(--panel-strong);
+  border: 1px solid rgba(122, 162, 255, 0.22);
+  border-radius: 16px;
   text-align: right;
+}
+
+.stat-card strong {
+  display: block;
+  font-size: 1.2rem;
 }
 
 .score-label {
   display: block;
-  font-size: 0.85rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
   color: var(--muted);
 }
 
 .status-row {
-  margin-bottom: 16px;
+  margin-bottom: 12px;
   align-items: flex-start;
 }
 
 .status {
-  min-height: 2.5rem;
+  min-height: 3rem;
   margin: 0;
+  max-width: 34rem;
 }
 
 .actions,
 .controls-middle {
   display: flex;
-  gap: 8px;
+  gap: 10px;
 }
 
 .actions button,
 .controls button {
-  border: 1px solid var(--border);
-  background: white;
+  border: 1px solid rgba(122, 162, 255, 0.32);
+  background: var(--button-bg);
   color: var(--text);
   border-radius: 999px;
-  padding: 0.6rem 0.95rem;
+  padding: 0.68rem 1rem;
   cursor: pointer;
+  transition:
+    transform 140ms ease,
+    background 140ms ease,
+    border-color 140ms ease;
 }
 
 .actions button:hover,
 .controls button:hover {
-  background: #f1f1eb;
+  background: var(--button-hover);
+  border-color: rgba(160, 201, 255, 0.52);
+  transform: translateY(-1px);
+}
+
+.actions button:disabled,
+.controls button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.legend-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 0.8rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.legend-chip::before {
+  content: "";
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 999px;
+}
+
+.legend-chip--packet::before {
+  background: var(--packet);
+}
+
+.legend-chip--relay::before {
+  background: var(--relay);
+}
+
+.legend-chip--blocker::before {
+  background: var(--blocker);
 }
 
 .board {
   display: grid;
   grid-template-columns: repeat(16, minmax(0, 1fr));
-  gap: 2px;
-  background: var(--grid);
-  border: 2px solid var(--border);
-  border-radius: 12px;
-  padding: 2px;
+  gap: 3px;
+  background:
+    linear-gradient(180deg, rgba(120, 161, 255, 0.15), rgba(120, 161, 255, 0.06)),
+    var(--grid);
+  border: 1px solid rgba(122, 162, 255, 0.28);
+  border-radius: 20px;
+  padding: 10px;
   aspect-ratio: 1;
 }
 
 .cell {
-  background: #fffef9;
-  border-radius: 2px;
+  background: var(--cell);
+  border-radius: 5px;
+}
+
+.cell--relay {
+  background: rgba(122, 162, 255, 0.34);
+  box-shadow: inset 0 0 0 1px rgba(187, 212, 255, 0.18);
+  animation: relayPulse 1.8s ease-in-out infinite;
+}
+
+.cell--blocker {
+  background:
+    linear-gradient(135deg, rgba(255, 93, 115, 0.95), rgba(255, 139, 82, 0.88));
+}
+
+.cell--packet {
+  background: var(--packet);
+  box-shadow: 0 0 14px rgba(255, 191, 105, 0.6);
+  animation: packetPulse 1.15s ease-in-out infinite alternate;
 }
 
 .cell--snake {
-  background: var(--snake);
+  background:
+    linear-gradient(135deg, rgba(95, 232, 194, 0.9), rgba(57, 179, 184, 0.84));
 }
 
 .cell--head {
   background: var(--snake-head);
-}
-
-.cell--food {
-  background: var(--food);
+  box-shadow: 0 0 12px rgba(184, 255, 240, 0.52);
 }
 
 .controls {
   margin-top: 16px;
   display: grid;
   justify-items: center;
-  gap: 8px;
+  gap: 10px;
 }
 
 .controls [data-direction="up"] {
   min-width: 6rem;
 }
 
-@media (max-width: 640px) {
+@keyframes packetPulse {
+  from {
+    transform: scale(0.86);
+    opacity: 0.8;
+  }
+
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes relayPulse {
+  0%,
+  100% {
+    box-shadow: inset 0 0 0 1px rgba(187, 212, 255, 0.18);
+  }
+
+  50% {
+    box-shadow:
+      0 0 20px rgba(122, 162, 255, 0.32),
+      inset 0 0 0 1px rgba(208, 225, 255, 0.28);
+  }
+}
+
+@media (max-width: 760px) {
   .app {
     padding: 16px;
   }
@@ -162,7 +294,7 @@ button {
   }
 
   .scoreboard {
-    text-align: left;
+    width: 100%;
   }
 
   .actions {

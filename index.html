@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Classic Snake</title>
+    <title>Courier Coil</title>
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
@@ -11,28 +11,52 @@
       <section class="game-shell" aria-labelledby="game-title">
         <header class="game-header">
           <div>
-            <h1 id="game-title">Snake</h1>
-            <p class="game-subtitle">Classic grid movement with simple controls.</p>
+            <p class="eyebrow">Neon Courier Run</p>
+            <h1 id="game-title">Courier Coil</h1>
+            <p class="game-subtitle">
+              Steal packets, bank them at the relay, and survive as the grid locks down.
+            </p>
           </div>
+
           <div class="scoreboard" aria-live="polite">
-            <span class="score-label">Score</span>
-            <strong id="score">0</strong>
+            <article class="stat-card">
+              <span class="score-label">Banked</span>
+              <strong id="score">0</strong>
+            </article>
+            <article class="stat-card">
+              <span class="score-label">Payload</span>
+              <strong id="payload">0</strong>
+            </article>
+            <article class="stat-card">
+              <span class="score-label">Quota</span>
+              <strong id="quota">0 / 4</strong>
+            </article>
+            <article class="stat-card">
+              <span class="score-label">Threat</span>
+              <strong id="threat">0</strong>
+            </article>
           </div>
         </header>
 
         <div class="status-row">
-          <p id="status" class="status">Use arrow keys or WASD to move.</p>
+          <p id="status" class="status">Collect packets, then return to the relay to bank your haul.</p>
           <div class="actions">
             <button id="pause-button" type="button">Pause</button>
             <button id="restart-button" type="button">Restart</button>
           </div>
         </div>
 
+        <section class="legend" aria-label="Board legend">
+          <span class="legend-chip legend-chip--packet">Packet</span>
+          <span class="legend-chip legend-chip--relay">Relay</span>
+          <span class="legend-chip legend-chip--blocker">Firewall</span>
+        </section>
+
         <div
           id="board"
           class="board"
           role="grid"
-          aria-label="Snake game board"
+          aria-label="Courier Coil game board"
         ></div>
 
         <section class="controls" aria-label="Touch controls">
